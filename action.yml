@@ -4,11 +4,16 @@ description: Security-focused static analysis for the Phoenix Framework
 
 inputs:
   report:
-    required: true
-    description: "Output a results.sarif file for GitHub Security integration"
-    default: true
+    description: "Write results.sarif (the head report in review mode)"
+    default: 'true'
   flags:
-    description: "Flags (https://github.com/sobelow/sobelow#options)"
+    description: "Sobelow flags. See the README for the subset supported in review mode."
+  review:
+    description: "Compare the pull request base and head and write a job summary"
+    default: 'false'
+  baseline:
+    description: "Optional repository-relative path to a reviewed v2 baseline in the base commit"
+    default: ''
 
 runs:
   using: 'docker'
@@ -16,3 +21,5 @@ runs:
   args:
     - ${{ inputs.flags }}
     - ${{ inputs.report }}
+    - ${{ inputs.review }}
+    - ${{ inputs.baseline }}
