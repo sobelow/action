@@ -1,0 +1,36 @@
+name: Test the Action
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: shellcheck sobelow.sh test/review.sh
+      - name: Check PR summaries, annotations and exit codes offline
+        run: |
+          docker build -t sobelow-action-test .
+          bash test/review.sh
+      - name: Verify the default SARIF scan
+        uses: ./
+        with:
+          flags: --root test/app --private --no-router
+      - run: |
+          jq -e '.runs[0].results | any(.ruleId == "SBLW019")' results.sarif
+          rm results.sarif
+      - name: Verify stdout mode with flags
+        uses: ./
+        with:
+          flags: --root test/app --private --no-router -i Config
+          report: false
+      - run: test ! -e results.sarif
